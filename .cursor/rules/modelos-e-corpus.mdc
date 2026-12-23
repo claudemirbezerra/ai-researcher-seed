@@ -1,0 +1,21 @@
+---
+description: Modelos Vertex estáveis e regras do corpus CVM
+globs: packages/agent/**,packages/corpus/**,**/.env*,docs/**
+alwaysApply: false
+---
+
+# Modelos e corpus
+
+Apenas modelos estáveis. Preview não entra no projeto. Nome de modelo nunca é hardcoded:
+
+```
+MODEL_GRADE=gemini-3.5-flash-lite
+MODEL_ANSWER=gemini-3.6-flash
+MODEL_EMBEDDING=gemini-embedding-001
+```
+
+Trocar o embedding invalida o índice: rode `pnpm seed` de novo do zero.
+
+Corpus: só CVM (ITR/DFP), 20 empresas, 4 trimestres. Um parágrafo autocontido por empresa/trimestre, gerado por template. Metadados obrigatórios: `ticker`, `company_name`, `setor`, `period`, `period_end`, `source_url`, `fetched_at`.
+
+`lucro_liquido` e `patrimonio_liquido` saem de `DS_CONTA` com `ST_CONTA_FIXA=S` em `packages/corpus/src/collect/select-quarters.ts`. Não volte a código fixo de `CD_CONTA` sem reler o comentário no topo desse arquivo.

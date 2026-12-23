@@ -1,0 +1,16 @@
+---
+description: Convenções de TypeScript, nomes, testes e commits do AI Researcher
+globs: **/*.{ts,tsx,js,mjs,cjs}
+alwaysApply: false
+---
+
+# Convenções de código
+
+- `strict: true`. Sem `any` implícito.
+- Validação de entrada com zod na fronteira (rota HTTP, tool MCP, leitura de arquivo). Dentro do domínio, confie nos tipos.
+- Erros de domínio são classes nomeadas, não strings. A API responde em `application/problem+json`.
+- Arquivos em `kebab-case`. Tipos e classes em `PascalCase`. Funções e variáveis em `camelCase`.
+- Nós do grafo têm nome de verbo: `retrieve`, `grade`, `webSearch`, `answer`.
+- `apps/*` pode importar `packages/*`; `packages/*` nunca importa `apps/*`. `contracts` não importa ninguém.
+- Unitário para tudo que é determinístico. Grafo se testa com LLM fake, nunca com chamada real.
+- Commits: imperativo, em português, sem prefixo convencional. Um commit resolve uma coisa.

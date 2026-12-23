@@ -6,7 +6,7 @@
       {
         "source": "/api/**",
         "run": {
-          "serviceId": "ai-researcher-api",
+          "serviceId": "claude-researcher-api",
           "region": "us-central1"
         }
       },

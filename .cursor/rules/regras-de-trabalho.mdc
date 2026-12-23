@@ -1,0 +1,22 @@
+---
+description: Restrições de trabalho do AI Researcher — o que perguntar antes e o que nunca fazer
+alwaysApply: true
+---
+
+# Regras de trabalho
+
+O código é material didático: clareza vence concisão, explícito vence esperto. Contexto completo em `AGENTS.md`.
+
+**Pergunte antes de:**
+- Instalar qualquer dependência nova.
+- Criar uma abstração, interface ou camada que ainda não tem dois usos concretos.
+- Alterar o schema do banco ou os schemas em `contracts`.
+- Mudar configuração de deploy, workflow ou infraestrutura.
+- Reorganizar pastas ou mover arquivos entre pacotes.
+
+**Nunca:**
+- Escrever segredo, chave ou connection string em arquivo versionado.
+- Commitar os ZIPs ou CSVs brutos da CVM. Apenas os JSONs normalizados são versionados.
+- Usar LLM para gerar os parágrafos do corpus. São determinísticos, por template.
+- Adicionar `any` sem comentário justificando. Prefira `unknown` com narrowing.
+- Escrever teste que depende de rede. Use fixtures ou fakes.
