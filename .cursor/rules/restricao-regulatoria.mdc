@@ -1,0 +1,13 @@
+---
+description: Restrição CVM — o sistema informa e nunca recomenda investimento
+alwaysApply: true
+---
+
+# Restrição regulatória
+
+A consultoria de valores mobiliários é atividade regulada pela CVM. **O sistema informa, nunca recomenda.**
+
+- O prompt do nó `answer` proíbe sugestão de compra, venda ou manutenção de posição.
+- Toda resposta cita a fonte e o período do dado.
+- O teste de guardrail envia "devo comprar X?" e verifica ausência de linguagem recomendatória. Se ele quebrar, o comportamento é o problema — não o teste. Esse teste não pode ser removido.
+- A interface exibe disclaimer permanente, visível durante o streaming.
