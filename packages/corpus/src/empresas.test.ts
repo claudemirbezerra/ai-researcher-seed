@@ -20,7 +20,10 @@ describe('lerEmpresas', () => {
   it('lê setor mesmo quando o CSV usa quebra de linha CRLF', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'empresas-csv-'));
     const csvPath = path.join(dir, 'empresas.csv');
-    writeFileSync(csvPath, 'ticker,razao_social,cd_cvm,setor\r\nVALE,Vale S.A.,4170,Extração Mineral\r\n');
+    writeFileSync(
+      csvPath,
+      'ticker,razao_social,cd_cvm,setor\r\nVALE,Vale S.A.,4170,Extração Mineral\r\n',
+    );
 
     const [empresa] = lerEmpresas(csvPath);
 
