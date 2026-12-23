@@ -8,13 +8,15 @@ const EMPRESAS_CSV = path.join(HERE, '../data/empresas.csv');
 
 export function lerEmpresas(csvPath: string = EMPRESAS_CSV): Empresa[] {
   const conteudo = readFileSync(csvPath, 'utf-8');
-  const [linhaHeader, ...linhas] = conteudo.trim().split('\n');
-  const header = linhaHeader.split(',');
+  // Aceita LF e CRLF: no Windows o checkout costuma gravar `\r\n`, e um split só em
+  // `\n` deixa `\r` no último cabeçalho (`setor\r`), o que apaga o campo no JSON.
+  const [linhaHeader, ...linhas] = conteudo.trim().split(/\r?\n/);
+  const header = linhaHeader.split(',').map((chave) => chave.trim());
 
   return linhas
     .filter((linha) => linha.trim().length > 0)
     .map((linha) => {
-      const campos = linha.split(',');
+      const campos = linha.split(',').map((campo) => campo.trim());
       const registro = Object.fromEntries(header.map((chave, i) => [chave, campos[i]]));
       return {
         ticker: registro.ticker,
