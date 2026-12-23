@@ -11,8 +11,8 @@ env:
   # Ver infra/README.md.
   PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
   REGION: us-central1
-  ARTIFACT_REPO: ai-researcher
-  CLOUD_RUN_SERVICE: ai-researcher-api
+  ARTIFACT_REPO: claude-researcher
+  CLOUD_RUN_SERVICE: claude-researcher-api
 
 jobs:
   test:
@@ -70,7 +70,7 @@ jobs:
           project_id: ${{ env.PROJECT_ID }}
           image: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/api:${{ github.sha }}
           secrets: DATABASE_URL=database-url:latest
-          flags: --add-cloudsql-instances=${{ env.PROJECT_ID }}:${{ env.REGION }}:ai-researcher-db
+          flags: --add-cloudsql-instances=${{ env.PROJECT_ID }}:${{ env.REGION }}:claude-researcher-db
 
       - name: Build do Angular
         run: pnpm turbo run build --filter=@hero/web
