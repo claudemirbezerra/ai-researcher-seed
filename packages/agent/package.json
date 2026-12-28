@@ -1,0 +1,24 @@
+{
+  "name": "@hero/agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "seed": "tsx src/seed/run.ts"
+  },
+  "dependencies": {
+    "@langchain/core": "1.5.7",
+    "@langchain/google-vertexai": "2.3.12",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.22.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/pg": "8.21.0",
+    "drizzle-kit": "0.31.11"
+  }
+}
