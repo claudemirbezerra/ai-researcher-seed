@@ -79,6 +79,8 @@ pnpm test             # unitários
 pnpm test:e2e         # Playwright
 pnpm lint             # ESLint + Prettier
 pnpm collect          # coleta CVM — só na preparação do material
+pnpm db:generate      # gera SQL a partir do schema Drizzle
+pnpm db:migrate       # aplica as migrations no Postgres (DATABASE_URL)
 pnpm seed             # popula pgvector a partir dos JSONs versionados
 pnpm capstone:check   # verificações de produção
 ```
