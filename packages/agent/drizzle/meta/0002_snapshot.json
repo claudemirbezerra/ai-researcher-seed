@@ -129,10 +129,7 @@
         "documentos_ticker_period_unique": {
           "name": "documentos_ticker_period_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "ticker",
-            "period"
-          ]
+          "columns": ["ticker", "period"]
         }
       },
       "policies": {},
