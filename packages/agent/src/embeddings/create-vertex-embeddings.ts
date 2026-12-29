@@ -4,11 +4,16 @@ import { VertexAIEmbeddings } from '@langchain/google-vertexai';
 export const EMBEDDING_DIMENSIONS = 768;
 
 /**
- * Cliente mínimo que o seed (e, depois, o retrieve) usa para gerar vetores.
+ * Cliente mínimo que o seed e o retrieve usam para gerar vetores.
  * O modo DEMO da aula futura troca a implementação sem mudar quem chama.
+ *
+ * `embedQuery` existe porque a pergunta e o parágrafo podem, no provedor,
+ * seguir estratégias diferentes. No cliente Vertex atual os dois caminhos
+ * coincidem; o retrieve mesmo assim chama `embedQuery`, que é o papel da pergunta.
  */
 export interface EmbeddingsClient {
   embedDocuments(textos: string[]): Promise<number[][]>;
+  embedQuery(pergunta: string): Promise<number[]>;
 }
 
 /**
