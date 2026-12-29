@@ -1,4 +1,4 @@
-import type { RetrievedDoc } from '../db/retrieve-similar.js';
+import { ehDocumentoCorpus, type RetrievedDoc } from '../db/retrieve-similar.js';
 
 export interface GradePromptInput {
   question: string;
@@ -12,8 +12,13 @@ function formatarDocumentos(documents: RetrievedDoc[]): string {
 
   return documents
     .map((documento, indice) => {
-      const cabecalho = `[${indice + 1}] ${documento.ticker} · ${documento.companyName} · ${documento.period} (encerrado em ${documento.periodEnd})`;
-      return `${cabecalho}\nFonte: ${documento.sourceUrl}\n${documento.paragraph}`;
+      if (ehDocumentoCorpus(documento)) {
+        const cabecalho = `[${indice + 1}] ${documento.ticker} · ${documento.companyName} · ${documento.period} (encerrado em ${documento.periodEnd})`;
+        return `${cabecalho}\nFonte: ${documento.sourceUrl}\n${documento.paragraph}`;
+      }
+
+      const cabecalho = `[${indice + 1}] Web · ${documento.title}`;
+      return `${cabecalho}\nFonte: ${documento.sourceUrl}\n${documento.content}`;
     })
     .join('\n\n');
 }

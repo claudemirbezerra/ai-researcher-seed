@@ -47,3 +47,30 @@ export const documentos = pgTable(
     index('documentos_embedding_hnsw_idx').using('hnsw', table.embedding.op('vector_cosine_ops')),
   ],
 );
+
+/**
+ * Um chunk de página web enriquecida pelo nó `webSearch`.
+ *
+ * O retrieve consulta esta tabela junto com `documentos`, mas só linhas com
+ * `expires_at` ainda no futuro. O TTL padrão é 7 dias: notícia velha não
+ * deve continuar competindo com o corpus da CVM.
+ */
+export const documentosWeb = pgTable(
+  'documentos_web',
+  {
+    id: serial('id').primaryKey(),
+    query: text('query').notNull(),
+    title: text('title').notNull(),
+    content: text('content').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    fetchedAt: timestamp('fetched_at', { withTimezone: true, mode: 'string' }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'string' }).notNull(),
+    embedding: vector('embedding', { dimensions: 768 }).notNull(),
+  },
+  (table) => [
+    index('documentos_web_embedding_hnsw_idx').using(
+      'hnsw',
+      table.embedding.op('vector_cosine_ops'),
+    ),
+  ],
+);
