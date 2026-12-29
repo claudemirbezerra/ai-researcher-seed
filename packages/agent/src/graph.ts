@@ -3,6 +3,7 @@ import { END, ReducedValue, START, StateGraph, StateSchema } from '@langchain/la
 import { z } from 'zod';
 import type { InserirDocumentosWeb } from './db/inserir-documentos-web.js';
 import type { EmbeddingsClient } from './embeddings/create-vertex-embeddings.js';
+import { makeAnswerNode } from './nodes/answer.js';
 import { makeGradeNode } from './nodes/grade.js';
 import { makeRetrieveNode, type SearchDocuments } from './nodes/retrieve.js';
 import { makeWebSearchNode } from './nodes/web-search.js';
@@ -48,6 +49,8 @@ export const ResearchState = new StateSchema({
   iterations: new ReducedValue(z.number().default(0), {
     reducer: (atual, incremento) => atual + incremento,
   }),
+  // O nome do nó é `answer`; LangGraph não aceita canal com o mesmo nome do nó.
+  resposta: z.string().default(''),
 });
 
 export type ResearchStateType = typeof ResearchState.State;
@@ -60,6 +63,7 @@ export interface GraphDeps {
   embeddings: EmbeddingsClient;
   buscar: SearchDocuments;
   llm: BaseChatModel;
+  llmAnswer: BaseChatModel;
   searchProvider: SearchProvider;
   buscarHtml: BuscarHtml;
   inserirDocumentoWeb: InserirDocumentosWeb;
@@ -68,26 +72,30 @@ export interface GraphDeps {
 /**
  * Aresta depois do `grade`. O nó só classifica; quem decide a rota é daqui.
  *
- * Suficiente encerra. Insuficiente com o teto de iterações também encerra —
- * o contexto fica parcial, mas o loop não é infinito. Senão, busca na web.
+ * Suficiente segue para o answer. Insuficiente com o teto de iterações também
+ * segue para o answer — o contexto fica parcial, mas o loop não é infinito.
+ * Senão, busca na web.
  */
 export function decidirDepoisDoGrade(state: {
   sufficient: boolean;
   iterations: number;
-}): typeof END | 'webSearch' {
+}): 'answer' | 'webSearch' {
   if (state.sufficient) {
-    return END;
+    return 'answer';
   }
 
   if (state.iterations >= MAX_ITERATIONS) {
-    return END;
+    return 'answer';
   }
 
   return 'webSearch';
 }
 
 /**
- * Monta o Corrective RAG: retrieve → grade → (webSearch → retrieve)* .
+ * Monta o Corrective RAG: retrieve → grade → (webSearch → retrieve)* → answer.
+ *
+ * `llm` classifica no grade; `llmAnswer` redige a resposta. Os dois papéis
+ * usam modelos diferentes, cada um vindo da própria variável de ambiente.
  */
 export function buildGraph(deps: GraphDeps) {
   const retrieve = makeRetrieveNode(deps.embeddings, deps.buscar);
@@ -98,14 +106,17 @@ export function buildGraph(deps: GraphDeps) {
     buscarHtml: deps.buscarHtml,
     inserirDocumentosWeb: deps.inserirDocumentoWeb,
   });
+  const answer = makeAnswerNode(deps.llmAnswer);
 
   return new StateGraph(ResearchState)
     .addNode('retrieve', retrieve)
     .addNode('grade', grade)
     .addNode('webSearch', webSearch)
+    .addNode('answer', answer)
     .addEdge(START, 'retrieve')
     .addEdge('retrieve', 'grade')
     .addConditionalEdges('grade', decidirDepoisDoGrade)
     .addEdge('webSearch', 'retrieve')
+    .addEdge('answer', END)
     .compile();
 }

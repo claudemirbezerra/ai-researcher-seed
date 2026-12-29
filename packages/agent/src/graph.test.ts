@@ -1,3 +1,4 @@
+import { AIMessage } from '@langchain/core/messages';
 import { fakeModel } from '@langchain/core/testing';
 import { describe, expect, it } from 'vitest';
 import type { RetrievedDoc } from './db/retrieve-similar.js';
@@ -35,11 +36,18 @@ function searchProviderFake(): SearchProvider {
   };
 }
 
+function llmAnswerFake(): GraphDeps['llmAnswer'] {
+  return fakeModel().respond(
+    new AIMessage('No 3T25, a Vale reportou receita líquida de R$ 56,7 bilhões.'),
+  );
+}
+
 function depsFake(llm: GraphDeps['llm']): GraphDeps {
   return {
     embeddings: embeddingsFake(),
     buscar: async () => [DOCUMENTO_VALE],
     llm,
+    llmAnswer: llmAnswerFake(),
     searchProvider: searchProviderFake(),
     buscarHtml: async () =>
       '<html><body><p>A Vale reduziu a produção em Carajás.</p></body></html>',
@@ -62,7 +70,7 @@ async function nosVisitados(
 }
 
 describe('buildGraph', () => {
-  it('encerra em retrieve → grade quando o contexto já é suficiente', async () => {
+  it('encerra em retrieve → grade → answer quando o contexto já é suficiente', async () => {
     const llm = fakeModel().structuredResponse({
       sufficient: true,
       missingAspects: [],
@@ -71,10 +79,10 @@ describe('buildGraph', () => {
 
     const nos = await nosVisitados(app, 'Qual foi a receita líquida da Vale no 3T25?');
 
-    expect(nos).toEqual(['retrieve', 'grade']);
+    expect(nos).toEqual(['retrieve', 'grade', 'answer']);
   });
 
-  it('faz o loop retrieve → grade → webSearch → retrieve → grade quando insuficiente', async () => {
+  it('faz o loop retrieve → grade → webSearch → retrieve → grade → answer quando insuficiente', async () => {
     const llm = fakeModel().structuredResponse({
       sufficient: false,
       missingAspects: ['motivo da queda de receita'],
@@ -83,7 +91,7 @@ describe('buildGraph', () => {
 
     const nos = await nosVisitados(app, 'Por que a receita da Vale caiu?');
 
-    expect(nos).toEqual(['retrieve', 'grade', 'webSearch', 'retrieve', 'grade']);
+    expect(nos).toEqual(['retrieve', 'grade', 'webSearch', 'retrieve', 'grade', 'answer']);
   });
 
   it('corta o loop em MAX_ITERATIONS passagens pelo grade, mesmo com LLM sempre insuficiente', async () => {
@@ -97,6 +105,6 @@ describe('buildGraph', () => {
     const passagensNoGrade = nos.filter((no) => no === 'grade').length;
 
     expect(passagensNoGrade).toBe(MAX_ITERATIONS);
-    expect(nos).toEqual(['retrieve', 'grade', 'webSearch', 'retrieve', 'grade']);
+    expect(nos).toEqual(['retrieve', 'grade', 'webSearch', 'retrieve', 'grade', 'answer']);
   });
 });
