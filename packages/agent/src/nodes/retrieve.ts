@@ -11,7 +11,7 @@ export interface RetrieveState {
 
 /**
  * Função de busca injetada no nó. Em produção é `retrieveSimilar` ligada ao
- * Postgres; no teste é um fake, sem banco.
+ * Postgres (corpus CVM + `documentos_web` ainda válidos); no teste é um fake.
  */
 export type SearchDocuments = (embedding: number[], k: number) => Promise<RetrievedDoc[]>;
 

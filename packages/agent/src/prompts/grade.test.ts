@@ -49,4 +49,23 @@ describe('gradePrompt', () => {
 
     expect(prompt).toContain('(nenhum documento recuperado)');
   });
+
+  it('formata chunk da busca web com título e URL, sem inventar ticker', () => {
+    const prompt = gradePrompt({
+      question: 'Por que a receita da Vale caiu?',
+      documents: [
+        {
+          title: 'Vale revisa produção',
+          query: 'Por que a receita da Vale caiu? motivo da queda',
+          content: 'A Vale atribuiu a queda à menor produção em Carajás.',
+          sourceUrl: 'https://exemplo.com/vale-producao',
+          fetchedAt: '2026-12-01T00:00:00.000Z',
+        },
+      ],
+    });
+
+    expect(prompt).toContain('Web · Vale revisa produção');
+    expect(prompt).toContain('Fonte: https://exemplo.com/vale-producao');
+    expect(prompt).toContain('A Vale atribuiu a queda à menor produção em Carajás.');
+  });
 });
